@@ -1,176 +1,448 @@
-.check-in-container {
-  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-  border-radius: 12px;
-  padding: 30px;
-  margin-bottom: 30px;
-  color: white;
+.checkin-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 40px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
-.check-in-header {
-  margin-bottom: 30px;
+.checkin-wrapper {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+  max-width: 600px;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Header */
+.checkin-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 40px 30px 30px;
   text-align: center;
 }
 
-.check-in-header h2 {
-  font-size: 24px;
-  margin-bottom: 10px;
-  font-weight: 600;
+.checkin-header h1 {
+  margin: 0 0 10px 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
 }
 
-.check-in-header p {
+.checkin-subtitle {
+  margin: 0;
   font-size: 14px;
   opacity: 0.9;
+  font-weight: 400;
 }
 
-.check-in-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
+/* Form */
+.checkin-form {
+  padding: 30px;
+}
+
+.form-section {
   margin-bottom: 30px;
 }
 
-.check-in-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
-  padding: 20px;
-  color: white;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+.section-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #2d3748;
+  margin-bottom: 16px;
+  letter-spacing: 0.3px;
+}
+
+.section-label.required::after {
+  content: ' *';
+  color: #e53e3e;
+  font-weight: 700;
+}
+
+/* Location Grid - Clickable Cards */
+.location-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.location-card {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  border: 2px solid transparent;
+  border-radius: 16px;
+  padding: 24px 16px;
   text-align: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
 }
 
-.check-in-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.4);
+.location-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.location-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(102, 126, 234, 0.15);
+}
+
+.location-card.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: #667eea;
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+}
+
+.location-emoji {
+  font-size: 36px;
+  margin-bottom: 8px;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.location-card.active .location-emoji {
+  transform: scale(1.2);
+}
+
+.location-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2d3748;
+  margin-bottom: 4px;
+  transition: color 0.3s ease;
+}
+
+.location-card.active .location-label {
+  color: white;
+}
+
+.location-desc {
+  font-size: 12px;
+  color: #718096;
+  transition: color 0.3s ease;
+}
+
+.location-card.active .location-desc {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Reason Section */
+.reason-section {
+  animation: slideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reason-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  resize: vertical;
+  min-height: 100px;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  color: #2d3748;
+}
+
+.reason-input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.reason-input::placeholder {
+  color: #a0aec0;
+}
+
+.char-count {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #718096;
+  text-align: right;
+}
+
+/* Camera Section */
+.camera-section {
+  margin-bottom: 25px;
+}
+
+.camera-hint {
+  font-size: 13px;
+  color: #718096;
+  margin: -12px 0 16px 0;
+  font-weight: 400;
+}
+
+.camera-box {
+  background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+  border: 2px dashed #cbd5e0;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camera-placeholder {
+  text-align: center;
+  pointer-events: none;
+}
+
+.camera-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  display: block;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.camera-placeholder p {
+  color: #718096;
+  font-size: 14px;
+  margin: 0;
+  font-weight: 500;
+}
+
+.camera-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-preview-box {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  aspect-ratio: 4 / 3;
+  background: #f7fafc;
+}
+
+.photo-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.verified-check {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: white;
+  color: #48bb78;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Camera Actions */
+.camera-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Buttons */
+.btn {
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  flex: 1;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
 }
 
-.check-in-btn.active {
-  background: rgba(46, 213, 115, 0.3);
-  border-color: rgba(46, 213, 115, 0.6);
+.btn-success {
+  background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+  color: white;
 }
 
-.check-in-btn.office-btn.active {
-  background: rgba(52, 152, 219, 0.3);
-  border-color: rgba(52, 152, 219, 0.6);
+.btn-success:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(72, 187, 120, 0.3);
 }
 
-.check-in-btn:disabled {
+.btn-secondary {
+  background: linear-gradient(135deg, #cbd5e0 0%, #a0aec0 100%);
+  color: white;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.btn-large {
+  padding: 14px 24px;
+  font-size: 15px;
+  min-height: 48px;
+}
+
+.btn-submit {
+  width: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 16px 24px;
+  margin-top: 10px;
+}
+
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(102, 126, 234, 0.3);
+}
+
+.btn-submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.btn-icon {
-  font-size: 32px;
-}
-
-.btn-label {
-  font-weight: 600;
-  font-size: 16px;
-}
-
-.btn-desc {
-  font-size: 12px;
-  opacity: 0.8;
-}
-
-.check-in-status {
-  background: rgba(46, 213, 115, 0.1);
-  border: 2px solid rgba(46, 213, 115, 0.5);
-  border-radius: 10px;
-  padding: 20px;
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.check-in-status.checked-in {
-  background: rgba(46, 213, 115, 0.15);
-}
-
-.status-icon {
-  font-size: 48px;
-  margin-bottom: 15px;
-  color: #2ed573;
-}
-
-.check-in-status h3 {
-  margin: 0 0 10px 0;
-  font-size: 20px;
-}
-
-.status-label {
-  font-weight: 600;
-  font-size: 14px;
-  padding: 8px 12px;
-  background: rgba(46, 213, 115, 0.2);
-  border-radius: 6px;
-  display: inline-block;
-  margin-bottom: 10px;
-}
-
-.status-label.office {
-  color: #3498db;
-}
-
-.status-label.field {
-  color: #f39c12;
-}
-
-.status-label.home {
-  color: #9b59b6;
-}
-
-.check-in-time {
-  font-size: 12px;
-  opacity: 0.8;
-  margin: 5px 0 0 0;
-}
-
-.location-info {
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 8px;
-  padding: 15px;
-  margin-bottom: 20px;
-  font-size: 12px;
-  font-family: monospace;
-}
-
-.location-info p {
-  margin: 5px 0;
-}
-
-.check-in-info {
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-  padding: 15px;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.check-in-info p {
-  margin: 8px 0;
-}
-
+/* Alerts */
 .alert {
-  padding: 12px 15px;
-  border-radius: 8px;
-  margin-bottom: 15px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
   font-size: 14px;
+  font-weight: 500;
+  animation: slideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .alert-error {
-  background: rgba(231, 76, 60, 0.2);
-  border: 1px solid rgba(231, 76, 60, 0.4);
-  color: #fff;
+  background: #fed7d7;
+  color: #c53030;
+  border-left: 4px solid #c53030;
 }
 
 .alert-success {
-  background: rgba(46, 213, 115, 0.2);
-  border: 1px solid rgba(46, 213, 115, 0.4);
-  color: #fff;
+  background: #c6f6d5;
+  color: #22543d;
+  border-left: 4px solid #22543d;
+}
+
+/* Footer */
+.checkin-footer {
+  background: #f7fafc;
+  padding: 20px 30px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.privacy-text {
+  margin: 0;
+  font-size: 12px;
+  color: #718096;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+  .checkin-page {
+    padding: 20px 16px;
+  }
+
+  .checkin-header {
+    padding: 32px 24px 24px;
+  }
+
+  .checkin-header h1 {
+    font-size: 28px;
+  }
+
+  .checkin-form {
+    padding: 24px;
+  }
+
+  .location-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .location-card {
+    padding: 20px 12px;
+  }
+
+  .location-emoji {
+    font-size: 32px;
+  }
+
+  .location-label {
+    font-size: 14px;
+  }
+
+  .location-desc {
+    font-size: 11px;
+  }
+
+  .camera-actions {
+    flex-direction: column;
+  }
+
+  .btn {
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+
+  .btn-large {
+    padding: 12px 16px;
+  }
 }

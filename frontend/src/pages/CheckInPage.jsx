@@ -12,7 +12,6 @@ export default function CheckInPage() {
   const [loading, setLoading] = useState(false);
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
-  const fileInputRef = useRef(null);
 
   const startCamera = async () => {
     try {
@@ -22,6 +21,7 @@ export default function CheckInPage() {
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         setCameraActive(true);
+        setError('');
       }
     } catch (err) {
       setError('Camera access denied. Please allow camera permissions.');
@@ -46,18 +46,6 @@ export default function CheckInPage() {
     }
   };
 
-  const handlePhotoUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setSelfie(event.target.result);
-        setPhotoPreview(event.target.result);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
   const retakePhoto = () => {
     setSelfie(null);
     setPhotoPreview('');
@@ -69,7 +57,6 @@ export default function CheckInPage() {
     setError('');
     setSuccess('');
 
-    // Validation
     if (!location) {
       setError('Please select your work location');
       return;
@@ -81,14 +68,13 @@ export default function CheckInPage() {
     }
 
     if (!selfie) {
-      setError('Please submit a selfie to check in');
+      setError('Please capture a selfie to check in');
       return;
     }
 
     setLoading(true);
 
     try {
-      // Send check-in data to backend
       const response = await fetch('/api/attendance/check-in', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -106,7 +92,6 @@ export default function CheckInPage() {
 
       setSuccess(`✅ Checked in successfully from ${location}!`);
       
-      // Reset form after 2 seconds
       setTimeout(() => {
         setLocation(null);
         setReason('');
@@ -122,74 +107,73 @@ export default function CheckInPage() {
 
   const isReasonRequired = location === 'field' || location === 'home';
 
-  return (
-    <div className="checkin-container">
-      <div className="checkin-card">
-        <h1>🕐 Daily Check-In</h1>
-        <p className="checkin-subtitle">Record your attendance and location</p>
+  const locationOptions = [
+    { id: 'office', label: 'Office', emoji: '🏢', description: 'Hidas Centre' },
+    { id: 'field', label: 'Field', emoji: '🌍', description: 'Client or Site' },
+    { id: 'home', label: 'Home', emoji: '🏠', description: 'Working Remotely' }
+  ];
 
-        <form onSubmit={handleSubmit}>
+  return (
+    <div className="checkin-page">
+      <div className="checkin-wrapper">
+        {/* Header */}
+        <div className="checkin-header">
+          <h1>Daily Check-In</h1>
+          <p className="checkin-subtitle">Record your attendance and location</p>
+        </div>
+
+        {/* Error/Success Messages */}
+        {error && <div className="alert alert-error">{error}</div>}
+        {success && <div className="alert alert-success">{success}</div>}
+
+        <form onSubmit={handleSubmit} className="checkin-form">
           {/* Location Selection */}
-          <div className="form-group">
-            <label>📍 Where are you working from?</label>
-            <div className="location-options">
-              <button
-                type="button"
-                className={`location-btn ${location === 'office' ? 'active' : ''}`}
-                onClick={() => setLocation('office')}
-              >
-                🏢 Office
-                <small>Hidas Centre, Office 310, Klein Windhoek</small>
-              </button>
-              <button
-                type="button"
-                className={`location-btn ${location === 'field' ? 'active' : ''}`}
-                onClick={() => setLocation('field')}
-              >
-                🌍 Field
-                <small>At a client, supplier or work site</small>
-              </button>
-              <button
-                type="button"
-                className={`location-btn ${location === 'home' ? 'active' : ''}`}
-                onClick={() => setLocation('home')}
-              >
-                🏠 Home
-                <small>Working remotely from home</small>
-              </button>
+          <div className="form-section">
+            <label className="section-label">Where are you working from?</label>
+            <div className="location-grid">
+              {locationOptions.map(option => (
+                <div
+                  key={option.id}
+                  className={`location-card ${location === option.id ? 'active' : ''}`}
+                  onClick={() => setLocation(option.id)}
+                >
+                  <div className="location-emoji">{option.emoji}</div>
+                  <div className="location-label">{option.label}</div>
+                  <div className="location-desc">{option.description}</div>
+                </div>
+              ))}
             </div>
           </div>
 
           {/* Conditional Reason Field */}
           {isReasonRequired && (
-            <div className="form-group reason-section">
-              <label htmlFor="reason">
-                📝 Reason for working from {location}
-                <span className="required"> *Required</span>
+            <div className="form-section reason-section">
+              <label htmlFor="reason" className="section-label required">
+                Why are you working from {location}?
               </label>
               <textarea
                 id="reason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder={`Tell us why you're working from ${location} today...`}
-                rows="3"
+                placeholder={`Please explain why you're working from ${location} today...`}
+                className="reason-input"
                 required={isReasonRequired}
               />
               <small className="char-count">{reason.length}/500 characters</small>
             </div>
           )}
 
-          {/* Biometric Verification */}
-          <div className="form-group selfie-section">
-            <label>📸 Biometric Verification <span className="required">*Required</span></label>
-            <p className="selfie-hint">Submit a clear selfie to verify your identity and time</p>
-
+          {/* Camera Section */}
+          <div className="form-section camera-section">
+            <label className="section-label required">Capture Your Selfie</label>
+            <p className="camera-hint">Take a photo from your device camera</p>
+            
             {!photoPreview ? (
-              <div className="camera-container">
+              <div className="camera-box">
                 {!cameraActive ? (
                   <div className="camera-placeholder">
-                    <div className="placeholder-icon">📷</div>
-                    <p>Click below to capture your selfie</p>
+                    <div className="camera-icon">📷</div>
+                    <p>Ready to capture</p>
                   </div>
                 ) : (
                   <video ref={videoRef} autoPlay playsInline className="camera-video" />
@@ -197,62 +181,46 @@ export default function CheckInPage() {
                 <canvas ref={canvasRef} style={{ display: 'none' }} width="1280" height="720" />
               </div>
             ) : (
-              <div className="photo-preview-container">
-                <img src={photoPreview} alt="Selfie preview" className="photo-preview" />
-                <p className="verified-badge">✅ Selfie captured</p>
+              <div className="photo-preview-box">
+                <img src={photoPreview} alt="Captured selfie" className="photo-preview" />
+                <div className="verified-check">✅ Photo captured</div>
               </div>
             )}
 
-            <div className="camera-buttons">
+            <div className="camera-actions">
               {!cameraActive && !photoPreview && (
-                <button type="button" onClick={startCamera} className="camera-button">
-                  🎥 Start Camera
+                <button type="button" onClick={startCamera} className="btn btn-primary btn-large">
+                  📷 Start Camera
                 </button>
               )}
               {cameraActive && (
-                <button type="button" onClick={captureSelfie} className="capture-button">
-                  📸 Capture Selfie
+                <button type="button" onClick={captureSelfie} className="btn btn-success btn-large">
+                  📸 Capture Photo
                 </button>
               )}
               {photoPreview && (
-                <button type="button" onClick={retakePhoto} className="retake-button">
+                <button type="button" onClick={retakePhoto} className="btn btn-secondary btn-large">
                   🔄 Retake Photo
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="upload-button"
-              >
-                📁 Upload from Device
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoUpload}
-                style={{ display: 'none' }}
-              />
             </div>
           </div>
-
-          {/* Messages */}
-          {error && <div className="error-message">{error}</div>}
-          {success && <div className="success-message">{success}</div>}
 
           {/* Submit Button */}
           <button
             type="submit"
-            disabled={loading || !location || !selfie || isReasonRequired && !reason.trim()}
-            className="checkin-button"
+            disabled={loading || !location || !selfie || (isReasonRequired && !reason.trim())}
+            className="btn btn-submit btn-large"
           >
             {loading ? '⏳ Checking in...' : '✅ Check In Now'}
           </button>
         </form>
 
-        <div className="security-info">
-          <p><strong>🔒 Privacy Notice:</strong></p>
-          <p>Your selfie and location are encrypted and used only for attendance tracking. We keep records to monitor team availability and ensure accurate check-ins.</p>
+        {/* Footer */}
+        <div className="checkin-footer">
+          <p className="privacy-text">
+            🔒 Your photo and location data are encrypted and secure. Used only for attendance tracking.
+          </p>
         </div>
       </div>
     </div>
