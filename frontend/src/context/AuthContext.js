@@ -33,12 +33,21 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const login = async (email, password) => {
+  const login = async (email, password, selfieImage = null) => {
     try {
       setLoading(true);
-      const response = await axios.post('/api/auth/login', { email, password });
+
+      if (!selfieImage) {
+        throw new Error('Selfie verification is required');
+      }
+
+      const response = await axios.post('/api/auth/login', {
+        email,
+        password,
+        selfie: selfieImage
+      });
       const { token, user: userData } = response.data;
-      
+
       localStorage.setItem('authToken', token);
       setUser(userData);
       setError(null);

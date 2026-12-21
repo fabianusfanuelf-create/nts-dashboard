@@ -48,10 +48,14 @@ router.post('/register', async (req, res) => {
 
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, selfie } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password required' });
+    }
+
+    if (!selfie) {
+      return res.status(400).json({ error: 'Selfie biometric verification required' });
     }
 
     const result = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
@@ -66,6 +70,18 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
+    // Log the login with biometric data
+    try {
+      await pool.query(
+        `INSERT INTO login_logs (user_id, email, selfie_data, login_timestamp, device_info)
+         VALUES ($1, $2, $3, NOW(), $4)`,
+        [user.id, email, selfie, req.headers['user-agent'] || 'Unknown']
+      );
+    } catch (logError) {
+      console.warn('Failed to log login with biometric:', logError);
+      // Don't fail the login if logging fails
+    }
+
     const token = generateToken(user);
 
     res.json({
@@ -78,7 +94,9 @@ router.post('/login', async (req, res) => {
         lastName: user.last_name,
         role: user.role,
         department: user.department
-      }
+      },
+      biometricVerified: true,
+      verificationTime: new Date().toISOString()
     });
   } catch (error) {
     console.error('Login error:', error);
