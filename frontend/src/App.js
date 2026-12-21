@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import LoginPage from './pages/LoginPage';
 import AdminDashboard from './pages/AdminDashboard';
 import EmployeeDashboard from './pages/EmployeeDashboard';
+import CheckInPage from './pages/CheckInPage';
 import EmailDashboard from './pages/EmailDashboard';
 import EmailPage from './pages/EmailPage';
 import EnhancedTenderPage from './pages/EnhancedTenderPage';
@@ -74,6 +75,14 @@ function AppContent() {
               element={
 
                   <EmployeeDashboard />
+
+              }
+            />
+            <Route
+              path="/check-in"
+              element={
+
+                  <CheckInPage />
 
               }
             />

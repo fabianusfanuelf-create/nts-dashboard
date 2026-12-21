@@ -5,6 +5,7 @@ import './Sidebar.css';
 function Sidebar({ activeTab, setActiveTab }) {
   const menuItems = [
     { id: 'dashboard', label: 'My Dashboard', icon: '🏠', path: '/dashboard' },
+    { id: 'check-in', label: '🕐 Daily Check-In', icon: '📸', path: '/check-in' },
     { id: 'email', label: 'Email Management', icon: '📧', path: '/email' },
     { id: 'tenders', label: 'Tender Management', icon: '📋', path: '/tenders' },
     { id: 'invoices', label: 'Invoicing & Quotes', icon: '💰', path: '/invoices' },
