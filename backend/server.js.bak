@@ -1,0 +1,172 @@
+const express = require('express');
+const cors = require('cors');
+const bodyParser = require('body-parser');
+require('dotenv').config();
+
+const app = express();
+
+app.use(cors({ origin: process.env.CORS_ORIGIN || 'http://localhost:3000' }));
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+
+const pool = require('./config/database');
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'API is running', timestamp: new Date().toISOString() });
+});
+
+app.get('/api/dashboard/overview', async (req, res) => {
+  try {
+    const totalEmployees = await pool.query('SELECT COUNT(*) FROM users WHERE role = $1', ['employee']);
+    const pendingEmails = await pool.query('SELECT COUNT(*) FROM emails WHERE status = $1', ['unread']);
+    const openTenders = await pool.query('SELECT COUNT(*) FROM tenders WHERE status = $1', ['active']);
+    const unpaidInvoices = await pool.query('SELECT COUNT(*), SUM(amount) FROM invoices WHERE status = $1', ['unpaid']);
+
+    res.json({
+      totalEmployees: parseInt(totalEmployees.rows[0].count),
+      pendingEmails: parseInt(pendingEmails.rows[0].count),
+      openTenders: parseInt(openTenders.rows[0].count),
+      unpaidInvoices: {
+        count: parseInt(unpaidInvoices.rows[0].count),
+        totalAmount: parseFloat(unpaidInvoices.rows[0].sum) || 0
+      }
+    });
+  } catch (error) {
+    console.error('Error fetching dashboard overview:', error);
+    res.status(500).json({ error: 'Failed to fetch dashboard overview' });
+  }
+});
+
+app.get('/api/emails', async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT id, uuid, from_email, subject, priority, status, created_at
+      FROM emails
+      ORDER BY created_at DESC
+      LIMIT 20
+    `);
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Error fetching emails:', error);
+    res.status(500).json({ error: 'Failed to fetch emails' });
+  }
+});
+
+app.get('/api/emails/stats', async (req, res) => {
+  try {
+    const highPriority = await pool.query('SELECT COUNT(*) FROM emails WHERE priority = $1', ['high']);
+    const pending = await pool.query('SELECT COUNT(*) FROM emails WHERE status = $1', ['pending']);
+    const followUps = await pool.query('SELECT COUNT(*) FROM emails WHERE category = $1', ['follow-up']);
+    const newSales = await pool.query('SELECT COUNT(*) FROM emails WHERE category = $1', ['new-sales']);
+
+    res.json({
+      highPriority: parseInt(highPriority.rows[0].count),
+      pending: parseInt(pending.rows[0].count),
+      followUps: parseInt(followUps.rows[0].count),
+      newSales: parseInt(newSales.rows[0].count)
+    });
+  } catch (error) {
+    console.error('Error fetching email stats:', error);
+    res.status(500).json({ error: 'Failed to fetch email statistics' });
+  }
+});
+
+app.get('/api/tenders', async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT id, uuid, title, company_name, due_date, complexity, status
+      FROM tenders
+      WHERE status = 'active'
+      ORDER BY due_date ASC
+    `);
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Error fetching tenders:', error);
+    res.status(500).json({ error: 'Failed to fetch tenders' });
+  }
+});
+
+app.get('/api/invoices', async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT id, uuid, invoice_number, client_name, amount, status, due_date
+      FROM invoices
+      ORDER BY created_at DESC
+      LIMIT 20
+    `);
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Error fetching invoices:', error);
+    res.status(500).json({ error: 'Failed to fetch invoices' });
+  }
+});
+
+app.get('/api/invoices/stats', async (req, res) => {
+  try {
+    const totalInvoiced = await pool.query('SELECT SUM(amount) FROM invoices WHERE EXTRACT(DAY FROM (CURRENT_DATE - issued_date)) <= 30');
+    const outstanding = await pool.query('SELECT SUM(amount) FROM invoices WHERE status = $1', ['unpaid']);
+    const pendingQuotes = await pool.query('SELECT COUNT(*) FROM quotes WHERE status = $1', ['pending']);
+
+    res.json({
+      totalInvoiced30Days: parseFloat(totalInvoiced.rows[0].sum) || 0,
+      outstandingAmount: parseFloat(outstanding.rows[0].sum) || 0,
+      pendingQuotes: parseInt(pendingQuotes.rows[0].count)
+    });
+  } catch (error) {
+    console.error('Error fetching invoice stats:', error);
+    res.status(500).json({ error: 'Failed to fetch invoice statistics' });
+  }
+});
+
+app.get('/api/employees', async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT id, uuid, email, first_name, last_name, department, role
+      FROM users
+      WHERE role = 'employee' AND is_active = true
+      ORDER BY first_name
+    `);
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Error fetching employees:', error);
+    res.status(500).json({ error: 'Failed to fetch employees' });
+  }
+});
+
+app.get('/api/employees/:id/dashboard', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const employeeData = await pool.query('SELECT * FROM users WHERE uuid = $1', [id]);
+
+    if (employeeData.rows.length === 0) {
+      return res.status(404).json({ error: 'Employee not found' });
+    }
+
+    const employee = employeeData.rows[0];
+    const emails = await pool.query('SELECT COUNT(*) FROM emails WHERE user_id = $1', [employee.id]);
+    const invoices = await pool.query('SELECT SUM(amount) FROM invoices WHERE user_id = $1', [employee.id]);
+    const performance = await pool.query('SELECT metric_name, value FROM performance_metrics WHERE user_id = $1', [employee.id]);
+
+    res.json({
+      employee,
+      stats: {
+        emailCount: parseInt(emails.rows[0].count),
+        totalInvoices: parseFloat(invoices.rows[0].sum) || 0
+      },
+      performance: performance.rows
+    });
+  } catch (error) {
+    console.error('Error fetching employee dashboard:', error);
+    res.status(500).json({ error: 'Failed to fetch employee dashboard' });
+  }
+});
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`✓ Server running on http://localhost:${PORT}`);
+  console.log(`✓ API Documentation: http://localhost:${PORT}/api/health`);
+});
+
+module.exports = app;
